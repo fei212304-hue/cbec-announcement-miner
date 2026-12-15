@@ -1,5 +1,7 @@
 # 跨境电商文本识别管线（CBEC Text Pipeline）
 
+[![demo](https://github.com/fei212304-hue/cbec-text-pipeline/actions/workflows/demo.yml/badge.svg)](https://github.com/fei212304-hue/cbec-text-pipeline/actions/workflows/demo.yml)
+
 把「从公司公告里识别企业是否开展跨境电商业务 → 构造 `CBEC` 变量 → 并入公司-年度面板」这套方法，做成可复现、可迁移的 5 步 Python 管线。
 
 - **方法来源**：杨胜刚等（2023）《跨境电商、供应链优化和企业国际化——基于大数据文本分析的经验证据》，《国际贸易问题》。本项目是对其第 3、5-7 页识别策略的代码化。
@@ -39,7 +41,7 @@ python demo.py
 
 `demo.py` 用 `example/` 里 18 篇真实公告跑第 4、5 步，最后自动比对预存结果，输出 `结果完全一致 ✓`。
 
-### 2) 完整跑一遍（需要联网，全量约 1 小时、下载约 2 GB）
+### 2) 完整跑一遍（需要联网，本机实测全量约 25 分钟、产物约 2 GB）
 
 ```bash
 python pipeline/01_crawl_meta.py                  # 抓公告目录 → data/meta_raw.csv
@@ -51,13 +53,15 @@ python pipeline/05_merge_to_panel.py --panel data/panel.dta --out out/panel_cbec
 
 每一步都是断点续跑的：`data/meta/` 里已有某年的文件会跳过，`data/text/` 里已有文本会跳过。
 
-### 3) 用你自己的面板
+> 第 5 步的 `data/panel.dta` 指**你自己的公司-年度面板**（仓库不带：示例面板在 `example/panel.csv`，全量面板请放你自己的 dta）。它只需要含 `stkcd` 和 `年份` 两列，其余列原样带过去。
 
-`05` 只需要面板里有 `stkcd`（公司代码）和 `年份` 两列，`.dta`、`.csv` 都认；输出格式按后缀决定：
+### 3) 用你自己的面板
 
 ```bash
 python pipeline/05_merge_to_panel.py --panel 你的面板.dta --out 输出.dta
 ```
+
+`.dta`、`.csv` 都认；输出格式按后缀决定。跑完会打印 `CBEC`、`CBEC_loose`、`lnfreq` 的均值、综试区 × 是否开展跨境电商的交叉表、分年度均值，并存到 `--summary`。
 
 ---
 
@@ -181,7 +185,7 @@ cbec-text-pipeline/
 ## 已知局限（写论文时正面回应）
 
 1. **披露驱动的自选择**：`CBEC` 只覆盖「主动披露」的企业；论文用 PSM、Heckman、IV 处理。此外它和综试区政策变量高度相关（实测：综试区城市 4,513 家中 92 家识别为开展，非综试区 758 家中仅 11 家），**不建议**把 `CBEC` 与 `DID_CBEC` 直接放进同一个回归，做成调节或分样本更稳。
-2. **自动判定有误判**：严格版 134 篇里也有把「子公司受疫情影响」「鉴于业务差异」当证据的误判——逐篇证据句在 `04_doc_flags.csv`，可人工抽查后把 `announcementId` 列入黑名单（`04` 里加一个 exclusion 集合即可）。论文也做了人工通读上下文。
+2. **自动判定有误判**：严格版 134 篇里也有把「子公司受疫情影响」「鉴于业务差异」当证据的误判——逐篇证据句在 `04_doc_flags.csv`，可人工抽查后把 `announcementId` 列入黑名单（代码片段见 [`docs/method.md` §5.2](docs/method.md#52-想提高精确率)）。论文也做了人工通读上下文。
 3. **召回偏保守**：只下每家公司最早 3 篇业务类公告；提高 `--max-per-firm` 可提召回，代价是下载时间线性增加。
 4. **口径不同**：论文用东方财富 388.94 万份全量公告，本管线用巨潮全文检索命中 + 标题预筛；换数据源后数字不可直接与论文比较。
 5. **只做公告文本**：论文里的数字化转型机制、客户/供应商地理集中度不在本管线范围内。

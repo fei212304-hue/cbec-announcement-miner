@@ -58,7 +58,10 @@ def is_routine(title: str) -> bool:
 
 
 def fetch_text(row, pdf_dir: Path, txt_dir: Path):
-    import fitz  # pymupdf，延迟导入：示例演示不需要它
+    try:
+        import pymupdf as fitz          # pymupdf >= 1.24 的新导入名
+    except ImportError:
+        import fitz                     # 兼容旧版
 
     code, aid, date, url = row["secCode"], str(row["announcementId"]), row["date"], row["adjunctUrl"]
     d = txt_dir / code

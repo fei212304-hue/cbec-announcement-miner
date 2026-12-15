@@ -17,6 +17,7 @@
   跑完输出 data/meta_raw.csv（去重后）
 """
 import argparse
+import csv
 import re
 import time
 from pathlib import Path
@@ -143,7 +144,7 @@ def main():
             if not p.exists():
                 continue
             with open(p, encoding="utf-8-sig") as f:
-                for row in csv_dict_reader(f):
+                for row in csv.DictReader(f):
                     if row["announcementId"] in seen:
                         continue
                     seen.add(row["announcementId"])
