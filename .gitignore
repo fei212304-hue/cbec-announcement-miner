@@ -1,0 +1,21 @@
+# ===== 全量运行的产物（体积大，重新跑就有） =====
+data/
+out/
+_tmp*/
+_tmp*
+
+# ===== demo 运行产物（仓库里预存的是 example/expected/） =====
+example/out/
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# ===== 编辑器 / 系统 =====
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
