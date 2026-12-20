@@ -1,6 +1,6 @@
-# 跨境电商文本识别管线（CBEC Text Pipeline）
+# 跨境电商公告文本识别管线（cbec-announcement-miner）
 
-[![demo](https://github.com/fei212304-hue/cbec-text-pipeline/actions/workflows/demo.yml/badge.svg)](https://github.com/fei212304-hue/cbec-text-pipeline/actions/workflows/demo.yml)
+[![demo](https://github.com/fei212304-hue/cbec-announcement-miner/actions/workflows/demo.yml/badge.svg)](https://github.com/fei212304-hue/cbec-announcement-miner/actions/workflows/demo.yml)
 
 把「从公司公告里识别企业是否开展跨境电商业务 → 构造 `CBEC` 变量 → 并入公司-年度面板」这套方法，做成可复现、可迁移的 5 步 Python 管线。
 
@@ -68,7 +68,7 @@ python pipeline/05_merge_to_panel.py --panel 你的面板.dta --out 输出.dta
 ## 仓库结构
 
 ```
-cbec-text-pipeline/
+cbec-announcement-miner/
 ├── README.md               ← 你在看的这份（方法总览）
 ├── docs/
 │   └── method.md           ← 方法详解：判定规则、完整词表/正则、调参、迁移、局限
